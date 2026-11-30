@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
+import { championStats, roleStats, todaySession } from '../insights';
 import type { PlayerRow } from '../app';
 import { RankedEntry } from '../league-api';
 import { championIconUrl, formatLp, profileIconUrl, queueName, rankedLabel, timeAgo } from '../stats';
@@ -21,6 +22,13 @@ export class PlayerCard {
   protected readonly timeAgo = timeAgo;
   protected readonly rankedLabel = rankedLabel;
   protected readonly formatLp = formatLp;
+
+  protected readonly tab = signal<'matches' | 'champions' | 'roles'>('matches');
+
+  /** Games since midnight (following the queue filter), with their LP. */
+  protected readonly today = computed(() => todaySession(this.row().stats?.matches ?? [], this.summary()?.lpChanges ?? []));
+  protected readonly champions = computed(() => championStats(this.row().stats?.matches ?? []));
+  protected readonly roles = computed(() => roleStats(this.row().stats?.matches ?? []));
 
   protected readonly summary = computed(() => {
     const state = this.row().state;

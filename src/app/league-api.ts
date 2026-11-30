@@ -20,6 +20,11 @@ export interface MatchSummary {
   deaths: number;
   assists: number;
   creepScore: number;
+  /** 100 = blue, 200 = red (Arena: duo id). Same value for two friends = same team. */
+  teamId: number;
+  damageToChampions: number;
+  gold: number;
+  visionScore: number;
 }
 
 export interface RankedEntry {

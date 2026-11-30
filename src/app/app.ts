@@ -3,7 +3,9 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { LeagueApi, LpChange, PlayerSummary, TrackedPlayer, errorMessage } from './league-api';
 import { MatchDetailDialog } from './match-detail/match-detail';
 import { StaticData } from './static-data';
+import { DuoPanel } from './duo-panel/duo-panel';
 import { LpChart } from './lp-chart/lp-chart';
+import { RecordsPanel } from './records-panel/records-panel';
 import { PlayerCard } from './player-card/player-card';
 import { PlayerStats, QUEUE_FILTERS, computeStats, formatLp, rankedLabel } from './stats';
 
@@ -20,7 +22,7 @@ export interface PlayerRow {
 
 @Component({
   selector: 'app-root',
-  imports: [PlayerCard, LpChart, MatchDetailDialog, DecimalPipe],
+  imports: [PlayerCard, LpChart, MatchDetailDialog, DuoPanel, RecordsPanel, DecimalPipe],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
@@ -125,6 +127,12 @@ export class App implements OnInit {
       next: () => this.players.update((list) => list.filter((p) => p.id !== player.id)),
       error: (err) => alert(errorMessage(err)),
     });
+  }
+
+  /** Open a match from a panel that only knows the player id. */
+  showMatchFor(playerId: string, matchId: string) {
+    const row = this.rows().find((r) => r.player.id === playerId);
+    if (row) this.showMatch(row, matchId);
   }
 
   showMatch(row: PlayerRow, matchId: string) {

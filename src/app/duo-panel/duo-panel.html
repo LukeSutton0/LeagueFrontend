@@ -1,0 +1,46 @@
+<section class="panel">
+  <h2>Duos · {{ filterLabel() }}</h2>
+  @if (duos().length) {
+    <div class="table-wrap">
+      <table class="duo-table">
+        <thead>
+          <tr>
+            <th>Duo</th>
+            <th class="num">Together</th>
+            <th class="num">Together WR</th>
+            <th title="Each player&#39;s win rate in their other games, and how much better (or worse) they do together">Win rate apart</th>
+            <th class="num" title="Games on opposite teams">Against</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of duos(); track d.a.id + d.b.id) {
+            <tr>
+              <td class="duo-names">{{ short(d.a.name) }} + {{ short(d.b.name) }}</td>
+              <td class="num nowrap">{{ d.wins }}W {{ d.losses }}L</td>
+              <td class="num"><strong>{{ d.games ? pct(d.winRate) : '—' }}</strong></td>
+              <td>
+                <span class="duo-apart">
+                  @for (side of [{ p: d.a, apart: d.aApart }, { p: d.b, apart: d.bApart }]; track side.p.id) {
+                    <span>
+                      <span class="muted">{{ short(side.p.name) }}</span>
+                      {{ pct(side.apart.winRate) }}
+                      <span class="muted">· {{ side.apart.games }} games</span>
+                      @if (d.games && diff(d.winRate, side.apart.winRate); as delta) {
+                        <span [class.delta-up]="delta > 0" [class.delta-down]="delta < 0" [title]="(delta > 0 ? delta + ' points better' : -delta + ' points worse') + ' together'">
+                          {{ delta > 0 ? '▲' + delta : '▼' + -delta }}
+                        </span>
+                      }
+                    </span>
+                  }
+                </span>
+              </td>
+              <td class="num">{{ d.against }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="muted">No tracked friends have played in the same game yet (within the matches loaded).</p>
+  }
+</section>

@@ -1,0 +1,27 @@
+<section class="panel">
+  <h2>Hall of fame / shame · {{ filterLabel() }}</h2>
+  @if (fame().length || shame().length) {
+    <div class="records-cols">
+      @for (col of [{ title: '🏆 Fame', list: fame() }, { title: '💀 Shame', list: shame() }]; track col.title) {
+        <div>
+          <h3>{{ col.title }}</h3>
+          @for (r of col.list; track r.id) {
+            <button
+              type="button"
+              class="record"
+              (click)="openMatch.emit({ playerId: r.player.id, matchId: r.matchId })"
+              [attr.aria-label]="r.title + ': ' + short(r.player.name) + ', ' + r.value + '. Open match'"
+            >
+              <span class="record-title">{{ r.title }}</span>
+              <span class="record-value">{{ r.value }}</span>
+              <span class="record-who">{{ short(r.player.name) }}</span>
+              <span class="record-detail">{{ r.detail }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="muted">No games in this queue yet.</p>
+  }
+</section>

@@ -126,6 +126,11 @@
 
   <app-lp-chart [players]="players()" [refreshKey]="refreshKey()" />
 
+  <div class="insights-grid">
+    <app-duo-panel [rows]="rows()" [filterLabel]="filter().label" />
+    <app-records-panel [rows]="rows()" [filterLabel]="filter().label" (openMatch)="showMatchFor($event.playerId, $event.matchId)" />
+  </div>
+
   <section class="cards">
     @for (row of rows(); track row.player.id) {
       <app-player-card

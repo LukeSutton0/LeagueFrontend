@@ -63,6 +63,85 @@
           </div>
         }
 
+        <p class="today">
+          <span class="muted">Today</span>
+          @if (today().games) {
+            <span><strong>{{ today().wins }}</strong> W <strong>{{ today().losses }}</strong> L</span>
+            @if (today().lp !== null) {
+              <span class="lp" [class.up]="today().lp! > 0" [class.down]="today().lp! < 0">{{ formatLp(today().lp!) }}</span>
+            }
+          } @else {
+            <span class="muted">No games yet</span>
+          }
+        </p>
+
+        <div class="card-tabs" role="tablist" aria-label="Card view">
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'matches'" [class.active]="tab() === 'matches'" (click)="tab.set('matches')">Matches</button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'champions'" [class.active]="tab() === 'champions'" (click)="tab.set('champions')">Champions</button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'roles'" [class.active]="tab() === 'roles'" (click)="tab.set('roles')">Roles</button>
+        </div>
+
+        @switch (tab()) {
+        @case ('champions') {
+          <div class="card-table-wrap">
+            <table class="card-table">
+              <thead>
+                <tr><th>Champion</th><th class="num">Games</th><th>Win rate</th><th class="num">KDA</th></tr>
+              </thead>
+              <tbody>
+                @for (c of champions(); track c.champion) {
+                  <tr>
+                    <td>
+                      <span class="ct-name">
+                        @if (champIcon(c.champion); as icon) {
+                          <img [src]="icon" alt="" width="24" height="24" loading="lazy" />
+                        }
+                        {{ c.champion }}
+                      </span>
+                    </td>
+                    <td class="num">{{ c.games }}</td>
+                    <td>
+                      <span class="ct-wr">
+                        <span class="num">{{ c.winRate * 100 | number: '1.0-0' }}%</span>
+                        <span class="muted small">{{ c.wins }}W {{ c.losses }}L</span>
+                      </span>
+                    </td>
+                    <td class="num">{{ c.kda | number: '1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="4" class="muted">No games in this queue.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('roles') {
+          <div class="card-table-wrap">
+            <table class="card-table">
+              <thead>
+                <tr><th>Role</th><th class="num">Games</th><th>Win rate</th><th class="num">KDA</th></tr>
+              </thead>
+              <tbody>
+                @for (r of roles(); track r.position) {
+                  <tr>
+                    <td>{{ r.label }}</td>
+                    <td class="num">{{ r.games }}</td>
+                    <td>
+                      <span class="ct-wr">
+                        <span class="num">{{ r.winRate * 100 | number: '1.0-0' }}%</span>
+                        <span class="muted small">{{ r.wins }}W {{ r.losses }}L</span>
+                      </span>
+                    </td>
+                    <td class="num">{{ r.kda | number: '1.2-2' }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="4" class="muted">No games in this queue.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @default {
         <ul class="matches">
           @for (m of s.matches; track m.matchId) {
             <li>
@@ -108,6 +187,8 @@
             <li class="muted pad">No matches in this queue.</li>
           }
         </ul>
+        }
+        }
         @if (summary()?.failedMatches) {
           <p class="muted pad small">{{ summary()!.failedMatches }} match(es) couldn't be loaded.</p>
         }
