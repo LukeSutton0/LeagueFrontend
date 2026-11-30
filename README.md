@@ -1,6 +1,6 @@
 # LeagueFrontend
 
-Angular 21 dashboard for tracking friends' League of Legends wins, losses and LP. It gets all of its data from [League-Backend](../League-Backend), which talks to the Riot API, so no API key is needed here.
+Angular 21 dashboard for tracking friends' League of Legends wins, losses and LP. It gets all of its data from [LeagueBackend](../LeagueBackend), which talks to the Riot API, so no API key is needed here.
 
 ## Features
 
@@ -14,7 +14,7 @@ Champion and profile icons come from Riot's Data Dragon CDN.
 
 ## Running
 
-Start League-Backend first, using its `https` profile (`https://localhost:7012`). Then:
+Start LeagueBackend first, using its `https` profile (`https://localhost:7012`). Then:
 
 ```bash
 npm install
@@ -43,5 +43,5 @@ src/app/
   player-card/          Per-friend card
   lp-chart/             LP-over-time SVG chart
 src/styles.css          Global dark theme
-proxy.conf.mjs          Dev-server proxy to League-Backend
+proxy.conf.mjs          Dev-server proxy to LeagueBackend
 ```

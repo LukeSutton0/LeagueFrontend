@@ -68,7 +68,7 @@ export interface LpHistory {
   points: LpPoint[];
 }
 
-/** Calls the League-Backend API (proxied under /api by the dev server, see proxy.conf.mjs). */
+/** Calls the LeagueBackend API (proxied under /api by the dev server, see proxy.conf.mjs). */
 @Injectable({ providedIn: 'root' })
 export class LeagueApi {
   private readonly http = inject(HttpClient);
@@ -101,7 +101,7 @@ export class LeagueApi {
 export function errorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (Array.isArray(err.error) && err.error.length) return err.error.join('; ');
-    if (err.status === 0 || err.status === 504) return 'Backend is not reachable. Is League-Backend running?';
+    if (err.status === 0 || err.status === 504) return 'Backend is not reachable. Is LeagueBackend running?';
     return `Request failed (${err.status})`;
   }
   return 'Something went wrong';
