@@ -1,0 +1,97 @@
+<section class="pb" aria-label="Player breakdown">
+  <header class="pb-head">
+    @if (data.championIcon(player().championName); as icon) {
+      <img [src]="icon" alt="" width="40" height="40" />
+    }
+    <div>
+      <h3>{{ player().riotId.split('#')[0] }}</h3>
+      <span class="muted">{{ player().championName }} · {{ player().kills }}/{{ player().deaths }}/{{ player().assists }}</span>
+    </div>
+  </header>
+
+  <h4>Build order</h4>
+  @if (buildOrder().length) {
+    <ol class="pb-build">
+      @for (g of buildOrder(); track g.time; let last = $last) {
+        <li class="pb-visit">
+          <div class="pb-items">
+            @for (item of g.items; track $index) {
+              <span class="pb-item" [class.sold]="item.type === 'SOLD'">
+                @if (data.itemIcon(item.itemId); as icon) {
+                  <img
+                    [src]="icon"
+                    [alt]="(item.type === 'SOLD' ? 'Sold ' : '') + data.itemName(item.itemId)"
+                    [title]="(item.type === 'SOLD' ? 'Sold: ' : '') + data.itemName(item.itemId)"
+                    width="30"
+                    height="30"
+                    loading="lazy"
+                  />
+                }
+                @if (item.type === 'SOLD') {
+                  <span class="pb-sold-tag">Sold</span>
+                }
+              </span>
+            }
+          </div>
+          <span class="muted pb-time">{{ time(g.time) }}</span>
+        </li>
+        @if (!last) {
+          <li class="pb-arrow" aria-hidden="true">›</li>
+        }
+      }
+    </ol>
+  } @else {
+    <p class="muted">No purchases recorded.</p>
+  }
+
+  @if (skillOrder().length) {
+    <h4>Skill order</h4>
+    <div class="table-wrap">
+      <table class="pb-skills">
+        <thead>
+          <tr>
+            <th></th>
+            @for (lvl of levels(); track lvl) {
+              <th>{{ lvl }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (key of skillKeys; track key; let k = $index) {
+            <tr>
+              <th scope="row">{{ key }}</th>
+              @for (lvl of levels(); track lvl) {
+                <td [class.on]="skillOrder()[lvl - 1] === k + 1" [class.ult]="key === 'R'">
+                  {{ skillOrder()[lvl - 1] === k + 1 ? key : '' }}
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="pb-chart-head">
+    <h4>{{ metricLabel() }} over time</h4>
+    <div class="chart-controls">
+      <div class="segmented" role="group" aria-label="Stat">
+        @for (m of metrics; track m.id) {
+          <button type="button" [class.active]="metric() === m.id" (click)="metric.set(m.id)">{{ m.label }}</button>
+        }
+      </div>
+      <label class="pb-compare">
+        Compare with
+        <select [value]="compareWith() ?? ''" (change)="setCompare($any($event.target).value)">
+          <option value="" [selected]="!compareWith()">Nobody</option>
+          @for (p of others(); track p.puuid) {
+            <option [value]="p.puuid" [selected]="p.puuid === compareWith()">
+              {{ p.riotId.split('#')[0] }} ({{ p.championName }}){{ p.puuid === laneOpponent()?.puuid ? ' · lane opponent' : '' }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+  <app-timeline-chart [series]="series()" [label]="metricLabel()" />
+</section>

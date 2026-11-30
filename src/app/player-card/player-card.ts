@@ -14,6 +14,8 @@ export class PlayerCard {
   readonly ddragonVersion = input<string | null>(null);
   readonly remove = output<void>();
   readonly retry = output<void>();
+  /** A match row was clicked; carries the match id. */
+  readonly openMatch = output<string>();
 
   protected readonly queueName = queueName;
   protected readonly timeAgo = timeAgo;

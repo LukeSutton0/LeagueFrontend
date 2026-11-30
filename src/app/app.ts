@@ -1,6 +1,8 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { LeagueApi, PlayerSummary, TrackedPlayer, errorMessage } from './league-api';
+import { LeagueApi, LpChange, PlayerSummary, TrackedPlayer, errorMessage } from './league-api';
+import { MatchDetailDialog } from './match-detail/match-detail';
+import { StaticData } from './static-data';
 import { LpChart } from './lp-chart/lp-chart';
 import { PlayerCard } from './player-card/player-card';
 import { PlayerStats, QUEUE_FILTERS, computeStats, formatLp, rankedLabel } from './stats';
@@ -18,7 +20,7 @@ export interface PlayerRow {
 
 @Component({
   selector: 'app-root',
-  imports: [PlayerCard, LpChart, DecimalPipe],
+  imports: [PlayerCard, LpChart, MatchDetailDialog, DecimalPipe],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
@@ -33,7 +35,10 @@ export class App implements OnInit {
   protected readonly states = signal<Record<string, LoadState>>({});
   protected readonly matchCount = signal(20);
   protected readonly filterId = signal('all');
-  protected readonly ddragonVersion = signal<string | null>(null);
+  private readonly staticData = inject(StaticData);
+  protected readonly ddragonVersion = this.staticData.version;
+  /** The match open in the details window, if any. */
+  protected readonly openMatch = signal<{ matchId: string; puuid: string; lp: LpChange | null } | null>(null);
   protected readonly listError = signal<string | null>(null);
   protected readonly addError = signal<string | null>(null);
   protected readonly adding = signal(false);
@@ -62,10 +67,7 @@ export class App implements OnInit {
   );
 
   ngOnInit() {
-    fetch('https://ddragon.leagueoflegends.com/api/versions.json')
-      .then((r) => r.json())
-      .then((versions: string[]) => this.ddragonVersion.set(versions[0]))
-      .catch(() => this.ddragonVersion.set(null));
+    this.staticData.load();
 
     this.api.getPlayers().subscribe({
       next: (players) => {
@@ -123,6 +125,10 @@ export class App implements OnInit {
       next: () => this.players.update((list) => list.filter((p) => p.id !== player.id)),
       error: (err) => alert(errorMessage(err)),
     });
+  }
+
+  showMatch(row: PlayerRow, matchId: string) {
+    this.openMatch.set({ matchId, puuid: row.player.puuid, lp: row.stats?.lpByMatch.get(matchId) ?? null });
   }
 
   soloEntry(row: PlayerRow) {

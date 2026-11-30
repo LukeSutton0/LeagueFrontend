@@ -65,7 +65,16 @@
 
         <ul class="matches">
           @for (m of s.matches; track m.matchId) {
-            <li class="match" [class.win]="m.win && !m.remake" [class.loss]="!m.win && !m.remake" [class.remake]="m.remake">
+            <li>
+              <button
+                type="button"
+                class="match"
+                [class.win]="m.win && !m.remake"
+                [class.loss]="!m.win && !m.remake"
+                [class.remake]="m.remake"
+                (click)="openMatch.emit(m.matchId)"
+                [attr.aria-label]="'Open match details: ' + m.championName + ', ' + (m.remake ? 'remake' : m.win ? 'win' : 'loss') + ', ' + timeAgo(m.gameEndTimestamp)"
+              >
               <span class="result">
                 {{ m.remake ? 'Remake' : m.win ? 'Win' : 'Loss' }}
                 @if (s.lpByMatch.get(m.matchId); as lp) {
@@ -93,6 +102,7 @@
                 <span>{{ timeAgo(m.gameEndTimestamp) }}</span>
                 <span>{{ duration(m.gameDurationSeconds) }}</span>
               </span>
+              </button>
             </li>
           } @empty {
             <li class="muted pad">No matches in this queue.</li>

@@ -51,6 +51,93 @@ export interface LpChange {
   exact: boolean;
 }
 
+/** Full match details for the match window (GET /Dashboard/Matches/{id}). */
+export interface MatchDetail {
+  matchId: string;
+  queueId: number;
+  gameEndTimestamp: number;
+  gameDurationSeconds: number;
+  gameVersion: string;
+  teams: MatchTeam[];
+  participants: MatchParticipant[];
+}
+
+/** Normal games have teams 100 (blue) and 200 (red); Arena has one per duo with a placement. */
+export interface MatchTeam {
+  teamId: number;
+  win: boolean;
+  placement: number | null;
+  kills: number;
+  gold: number;
+  barons: number;
+  dragons: number;
+  heralds: number;
+  voidGrubs: number;
+  towers: number;
+  inhibitors: number;
+}
+
+export interface MatchParticipant {
+  puuid: string;
+  riotId: string;
+  teamId: number;
+  championName: string;
+  champLevel: number;
+  position: string;
+  kills: number;
+  deaths: number;
+  assists: number;
+  creepScore: number;
+  gold: number;
+  damageToChampions: number;
+  damageTaken: number;
+  visionScore: number;
+  controlWards: number;
+  items: number[];
+  trinket: number;
+  spell1: number;
+  spell2: number;
+  keystone: number;
+  secondaryStyle: number;
+  win: boolean;
+  remake: boolean;
+  placement: number | null;
+  largestMultiKill: number;
+  trackedPlayerId: string | null;
+}
+
+/** Per-player progression through a match (GET /Dashboard/Matches/{id}/Timeline). */
+export interface MatchTimeline {
+  matchId: string;
+  players: TimelinePlayer[];
+}
+
+export interface TimelinePlayer {
+  puuid: string;
+  participantId: number;
+  frames: TimelineFrame[];
+  items: ItemEvent[];
+  /** Skill slot per level-up: 1 = Q, 2 = W, 3 = E, 4 = R */
+  skillOrder: number[];
+  kills: number[];
+  deaths: number[];
+}
+
+export interface TimelineFrame {
+  timestamp: number;
+  totalGold: number;
+  xp: number;
+  level: number;
+  cs: number;
+  damageToChampions: number;
+}
+
+export interface ItemEvent {
+  timestamp: number;
+  itemId: number;
+  type: 'PURCHASED' | 'SOLD';
+}
+
 /** One ranked snapshot; absoluteLp puts every tier on one scale (Iron IV 0 LP = 0, +100 per division). */
 export interface LpPoint {
   timestamp: number;
@@ -85,6 +172,14 @@ export class LeagueApi {
 
   untrackPlayer(id: string) {
     return this.http.delete<void>(`/api/Dashboard/Players/${id}`);
+  }
+
+  getMatch(matchId: string) {
+    return this.http.get<MatchDetail>(`/api/Dashboard/Matches/${encodeURIComponent(matchId)}`);
+  }
+
+  getMatchTimeline(matchId: string) {
+    return this.http.get<MatchTimeline>(`/api/Dashboard/Matches/${encodeURIComponent(matchId)}/Timeline`);
   }
 
   getLpHistory(queueType: string, days: number) {

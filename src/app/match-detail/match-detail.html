@@ -1,0 +1,178 @@
+<dialog #dialog class="match-dialog" aria-labelledby="match-title" (close)="closed.emit()" (click)="onDialogClick($event)">
+  <div class="md-panel">
+    <header class="md-head">
+      <div>
+        @if (header(); as h) {
+          <h2 id="match-title">{{ h.queue }}</h2>
+          <p class="muted">{{ h.duration }} · {{ h.date }} · Patch {{ h.patch }}</p>
+        } @else {
+          <h2 id="match-title">Match details</h2>
+        }
+      </div>
+      @if (focus(); as f) {
+        <div class="md-focus" [class.win]="f.win && !f.remake" [class.loss]="!f.win && !f.remake">
+          <strong>{{ f.riotId.split('#')[0] }}</strong>
+          <span>{{ f.remake ? 'Remake' : f.win ? 'Victory' : 'Defeat' }}</span>
+          @if (lpChange(); as lp) {
+            <span class="lp" [class.up]="lp.delta > 0" [class.down]="lp.delta < 0">
+              {{ formatLp(lp.delta) }}{{ lp.exact ? '' : ' (' + lp.games + ' games)' }}
+            </span>
+          }
+        </div>
+      }
+      <button class="icon-btn" type="button" (click)="close()" aria-label="Close match details">✕</button>
+    </header>
+
+    @if (error()) {
+      <p class="error-text pad">{{ error() }}</p>
+    } @else if (!match()) {
+      <p class="muted pad">Loading match…</p>
+    } @else {
+      @for (t of teams(); track t.team.teamId) {
+        <section class="md-team">
+          <div class="md-team-head">
+            <span class="side-dot" [style.background]="t.color" aria-hidden="true"></span>
+            <h3>{{ t.label }}</h3>
+            <span class="md-result" [class.win]="t.result === 'Victory'" [class.loss]="t.result === 'Defeat'">{{ t.result }}</span>
+            <span class="md-objectives muted">
+              <span title="Kills"><strong>{{ t.team.kills }}</strong> kills</span>
+              <span title="Gold earned"><strong>{{ gold(t.team.gold) }}</strong> gold</span>
+              @if (!isArena()) {
+                <span title="Towers destroyed"><strong>{{ t.team.towers }}</strong> towers</span>
+                <span title="Dragons"><strong>{{ t.team.dragons }}</strong> dragons</span>
+                <span title="Barons"><strong>{{ t.team.barons }}</strong> barons</span>
+                <span title="Void grubs"><strong>{{ t.team.voidGrubs }}</strong> grubs</span>
+              }
+            </span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="md-table">
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>KDA</th>
+                  <th>Damage</th>
+                  <th class="num">CS</th>
+                  <th class="num">Gold</th>
+                  <th class="num">Vision</th>
+                  <th>Items</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of t.players; track p.puuid) {
+                  <tr
+                    class="md-row"
+                    [class.focus]="p.puuid === focusPuuid()"
+                    [class.selected]="p.puuid === selected()"
+                    (click)="select(p)"
+                  >
+                    <td>
+                      <div class="md-player">
+                        <span class="md-champ">
+                          @if (data.championIcon(p.championName); as icon) {
+                            <img [src]="icon" [alt]="p.championName" width="36" height="36" />
+                          }
+                          <span class="md-level" title="Champion level">{{ p.champLevel }}</span>
+                        </span>
+                        <span class="md-stack">
+                          @for (s of [p.spell1, p.spell2]; track $index) {
+                            @if (data.spell(s); as spell) {
+                              <img [src]="spell.icon" [alt]="spell.name" [title]="spell.name" width="17" height="17" />
+                            } @else {
+                              <span class="md-empty small-slot"></span>
+                            }
+                          }
+                        </span>
+                        <span class="md-stack">
+                          @if (data.rune(p.keystone); as r) {
+                            <img class="rune" [src]="r.icon" [alt]="r.name" [title]="r.name" width="17" height="17" />
+                          }
+                          @if (data.rune(p.secondaryStyle); as r) {
+                            <img class="rune secondary" [src]="r.icon" [alt]="r.name" [title]="r.name" width="17" height="17" />
+                          }
+                        </span>
+                        <span class="md-name">
+                          <button
+                            type="button"
+                            class="md-riot-id"
+                            [title]="p.riotId"
+                            [attr.aria-pressed]="p.puuid === selected()"
+                            (click)="select(p); $event.stopPropagation()"
+                          >
+                            {{ p.riotId.split('#')[0] }}
+                            @if (p.trackedPlayerId) {
+                              <span class="md-friend">Friend</span>
+                            }
+                          </button>
+                          <span class="muted">{{ p.championName }}{{ position(p) ? ' · ' + position(p) : '' }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="md-kda">
+                        <span>{{ p.kills }} / {{ p.deaths }} / {{ p.assists }}</span>
+                        <span class="muted">
+                          {{ kda(p) }} KDA
+                          @if (multiKill(p); as mk) {
+                            · {{ mk }}
+                          }
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="md-dmg" [title]="(p.damageTaken | number) + ' damage taken'">
+                        <span class="num">{{ p.damageToChampions | number }}</span>
+                        <span class="md-bar" aria-hidden="true">
+                          <span [style.width.%]="(p.damageToChampions / maxDamage()) * 100" [style.background]="t.color"></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td class="num">
+                      <div class="md-kda">
+                        <span>{{ p.creepScore }}</span>
+                        <span class="muted">{{ csPerMin(p) }}/min</span>
+                      </div>
+                    </td>
+                    <td class="num">{{ gold(p.gold) }}</td>
+                    <td class="num" [title]="p.controlWards + ' control wards bought'">{{ p.visionScore }}</td>
+                    <td>
+                      <div class="md-items">
+                        @for (item of p.items; track $index) {
+                          @if (data.itemIcon(item); as icon) {
+                            <img [src]="icon" [alt]="data.itemName(item)" [title]="data.itemName(item)" width="26" height="26" loading="lazy" />
+                          } @else {
+                            <span class="md-empty"></span>
+                          }
+                        }
+                        @if (data.itemIcon(p.trinket); as icon) {
+                          <img class="trinket" [src]="icon" [alt]="data.itemName(p.trinket)" [title]="data.itemName(p.trinket)" width="26" height="26" loading="lazy" />
+                        } @else {
+                          <span class="md-empty trinket"></span>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <div id="md-breakdown">
+        @if (selectedPlayer(); as sp) {
+          @if (timelineError()) {
+            <p class="error-text pad">{{ timelineError() }} Click the player again to retry.</p>
+          } @else if (!timeline()) {
+            <p class="muted pad">Loading timeline…</p>
+          } @else {
+            <app-player-breakdown [player]="sp" [participants]="match()!.participants" [timeline]="timeline()!" />
+          }
+        } @else {
+          <p class="muted md-hint">Click a player to see their build order, skill order and gold over time.</p>
+        }
+      </div>
+    }
+  </div>
+</dialog>

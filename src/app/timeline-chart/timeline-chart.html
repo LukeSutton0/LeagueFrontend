@@ -1,0 +1,57 @@
+<div class="tl-chart" #container>
+  @if (series().length >= 2) {
+    <ul class="legend">
+      @for (s of series(); track s.name) {
+        <li><span class="swatch" [style.background]="s.color"></span>{{ s.name }}</li>
+      }
+    </ul>
+  }
+  <svg
+    [attr.width]="width()"
+    [attr.height]="height"
+    role="img"
+    [attr.aria-label]="label() + ' over time'"
+    (pointermove)="onMove($event)"
+    (pointerleave)="hoverX.set(null)"
+  >
+    @for (t of yTicks(); track t.v) {
+      <line class="grid" [attr.x1]="margin.left" [attr.x2]="margin.left + plotWidth()" [attr.y1]="t.y" [attr.y2]="t.y" />
+      <text class="tick" [attr.x]="margin.left - 8" [attr.y]="t.y" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>
+    }
+    @for (t of xTicks(); track t.t) {
+      <text class="tick" [attr.x]="t.x" [attr.y]="height - 8" text-anchor="middle">{{ t.label }}</text>
+    }
+    <line class="axis" [attr.x1]="margin.left" [attr.x2]="margin.left + plotWidth()" [attr.y1]="height - margin.bottom" [attr.y2]="height - margin.bottom" />
+
+    @for (p of paths(); track p.name) {
+      <path class="series-line" [attr.d]="p.d" [attr.stroke]="p.color" />
+    }
+
+    @if (directLabels()) {
+      @for (l of endLabels(); track $index) {
+        <circle [attr.cx]="margin.left + plotWidth() + 10" [attr.cy]="l.y" r="4" [attr.fill]="l.color" />
+        <text class="end-label" [attr.x]="margin.left + plotWidth() + 18" [attr.y]="l.y" dominant-baseline="middle">{{ l.name }}</text>
+      }
+    }
+
+    @if (hover(); as h) {
+      <line class="crosshair" [attr.x1]="h.x" [attr.x2]="h.x" [attr.y1]="margin.top" [attr.y2]="height - margin.bottom" />
+      @for (r of h.rows; track r.name) {
+        <circle class="marker" [attr.cx]="h.x" [attr.cy]="y(r.point.v)" r="4" [attr.fill]="r.color" />
+      }
+    }
+  </svg>
+
+  @if (hover(); as h) {
+    <div class="chart-tooltip" [style.left.px]="h.flip ? null : h.x + 12" [style.right.px]="h.flip ? width() - h.x + 12 : null">
+      <div class="muted">{{ minute(h.t) }}</div>
+      @for (r of h.rows; track r.name) {
+        <div class="tt-row">
+          <span class="swatch" [style.background]="r.color"></span>
+          <span class="tt-name">{{ r.name }}</span>
+          <span>{{ format()(r.point.v) }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

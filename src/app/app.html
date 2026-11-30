@@ -133,7 +133,12 @@
         [ddragonVersion]="ddragonVersion()"
         (remove)="removePlayer(row.player)"
         (retry)="loadSummary(row.player.id)"
+        (openMatch)="showMatch(row, $event)"
       />
     }
   </section>
+}
+
+@if (openMatch(); as m) {
+  <app-match-detail [matchId]="m.matchId" [focusPuuid]="m.puuid" [lpChange]="m.lp" (closed)="openMatch.set(null)" />
 }
