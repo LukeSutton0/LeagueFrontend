@@ -1,59 +1,47 @@
-# LeagueChecker
+# League-checker
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.0.
+Angular 21 dashboard for tracking friends' League of Legends wins, losses and LP. It gets all of its data from [League-Backend](../League-Backend), which talks to the Riot API, so no API key is needed here.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- **Add friends** by Riot ID (`Name#TAG`).
+- **Leaderboard**: everyone ranked by win rate, with Solo/Duo rank, W/L, last-10 form, streak, net LP and KDA.
+- **Player cards**: profile icon, Solo/Duo and Flex rank, win rate and recent matches with champion, KDA, CS, duration and LP gained or lost per ranked game.
+- **LP over time**: a chart per friend for Solo/Duo or Flex over 7 days, 30 days or all time, with a hover tooltip and a table view.
+- **Filters**: by queue (All, Ranked Solo/Duo, Ranked Flex, Normals, ARAM) and number of matches (10/20/50).
 
-```bash
-ng serve
-```
+Champion and profile icons come from Riot's Data Dragon CDN.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Running
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Start League-Backend first, using its `https` profile (`https://localhost:7012`). Then:
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Open <http://localhost:4200>.
 
-To build the project run:
+The dev server forwards `/api/*` to the backend (see `proxy.conf.mjs`), so the browser never needs CORS and the Riot key stays on the server. If you run the backend on its `http` profile instead, change the proxy `target` to `http://localhost:5099`.
 
-```bash
-ng build
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm start` | Dev server with live reload and the API proxy |
+| `npm run build` | Production build into `dist/` |
+| `npm test` | Unit tests (Vitest) |
+
+## Project layout
+
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+src/app/
+  app.ts / app.html     Dashboard page: add-player form, filters, leaderboard, cards
+  league-api.ts         HTTP client and types for the backend API
+  stats.ts              Win rate, streak, KDA and LP calculations, queue names, icon URLs
+  player-card/          Per-friend card
+  lp-chart/             LP-over-time SVG chart
+src/styles.css          Global dark theme
+proxy.conf.mjs          Dev-server proxy to League-Backend
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
