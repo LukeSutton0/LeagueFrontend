@@ -1,0 +1,107 @@
+<article class="card">
+  <header class="card-head">
+    @if (avatarUrl(); as url) {
+      <img class="avatar" [src]="url" alt="" width="48" height="48" />
+    } @else {
+      <div class="avatar placeholder" aria-hidden="true">{{ row().player.name.charAt(0) }}</div>
+    }
+    <div class="who">
+      <h3>{{ row().player.name }}</h3>
+      @if (summary()?.summonerLevel; as level) {
+        <span class="muted">Level {{ level }}</span>
+      }
+    </div>
+    <button class="icon-btn" type="button" (click)="remove.emit()" [attr.aria-label]="'Stop tracking ' + row().player.name" title="Stop tracking">✕</button>
+  </header>
+
+  @switch (row().state.status) {
+    @case ('loading') {
+      <p class="muted pad">Loading matches… (first load can take a while because of Riot's rate limits)</p>
+    }
+    @case ('error') {
+      <div class="pad">
+        <p class="error-text">{{ $any(row().state).error }}</p>
+        <button class="btn" type="button" (click)="retry.emit()">Try again</button>
+      </div>
+    }
+    @default {
+      <div class="ranked">
+        @for (q of rankedQueues(); track q.label) {
+          <div class="ranked-row">
+            <span class="muted">{{ q.label }}</span>
+            <span>{{ rankedLabel(q.entry) }}</span>
+            @if (q.entry; as e) {
+              <span class="muted">{{ e.wins }}W {{ e.losses }}L · {{ seasonWinRate(e) * 100 | number: '1.0-0' }}%</span>
+            }
+          </div>
+        }
+      </div>
+
+      @if (row().stats; as s) {
+        <div class="hero">
+          <div>
+            <div class="hero-value">{{ s.winRate === null ? '—' : (s.winRate * 100 | number: '1.0-0') + '%' }}</div>
+            <div class="muted">win rate</div>
+          </div>
+          <div class="hero-wl">
+            <span><strong>{{ s.wins }}</strong> W</span>
+            <span><strong>{{ s.losses }}</strong> L</span>
+            @if (s.streak; as st) {
+              <span class="muted">{{ st.count }}{{ st.win ? 'W' : 'L' }} streak</span>
+            }
+            @if (s.netLp !== null) {
+              <span class="lp" [class.up]="s.netLp > 0" [class.down]="s.netLp < 0" title="Net LP across the ranked matches shown">
+                <strong>{{ formatLp(s.netLp) }}</strong>
+              </span>
+            }
+          </div>
+        </div>
+        @if (s.games) {
+          <div class="wl-bar" role="img" [attr.aria-label]="s.wins + ' wins, ' + s.losses + ' losses'">
+            <span class="w" [style.flex-grow]="s.wins"></span>
+            <span class="l" [style.flex-grow]="s.losses"></span>
+          </div>
+        }
+
+        <ul class="matches">
+          @for (m of s.matches; track m.matchId) {
+            <li class="match" [class.win]="m.win && !m.remake" [class.loss]="!m.win && !m.remake" [class.remake]="m.remake">
+              <span class="result">
+                {{ m.remake ? 'Remake' : m.win ? 'Win' : 'Loss' }}
+                @if (s.lpByMatch.get(m.matchId); as lp) {
+                  <span
+                    class="lp"
+                    [class.up]="lp.delta > 0"
+                    [class.down]="lp.delta < 0"
+                    [title]="lp.exact ? 'LP from this match' : 'Combined LP over ' + lp.games + ' games (no snapshot between them)'"
+                    >{{ formatLp(lp.delta) }}{{ lp.exact ? '' : ' · ' + lp.games + 'g' }}</span
+                  >
+                }
+              </span>
+              @if (champIcon(m.championName); as icon) {
+                <img class="champ" [src]="icon" alt="" width="32" height="32" loading="lazy" />
+              }
+              <span class="match-main">
+                <span class="champ-name">{{ m.championName }}</span>
+                <span class="muted">{{ queueName(m.queueId) }}</span>
+              </span>
+              <span class="match-kda">
+                <span>{{ m.kills }}/{{ m.deaths }}/{{ m.assists }}</span>
+                <span class="muted">{{ m.creepScore }} CS</span>
+              </span>
+              <span class="match-time muted">
+                <span>{{ timeAgo(m.gameEndTimestamp) }}</span>
+                <span>{{ duration(m.gameDurationSeconds) }}</span>
+              </span>
+            </li>
+          } @empty {
+            <li class="muted pad">No matches in this queue.</li>
+          }
+        </ul>
+        @if (summary()?.failedMatches) {
+          <p class="muted pad small">{{ summary()!.failedMatches }} match(es) couldn't be loaded.</p>
+        }
+      }
+    }
+  }
+</article>

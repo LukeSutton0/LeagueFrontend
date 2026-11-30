@@ -1,0 +1,112 @@
+<section class="panel lp-chart">
+  <div class="chart-head">
+    <h2>LP over time</h2>
+    <div class="chart-controls">
+      <select aria-label="Ranked queue" [value]="queueType()" (change)="setQueue($any($event.target).value)">
+        <option value="RANKED_SOLO_5x5">Ranked Solo/Duo</option>
+        <option value="RANKED_FLEX_SR">Ranked Flex</option>
+      </select>
+      <div class="segmented" role="group" aria-label="Time range">
+        @for (r of ranges; track r.days) {
+          <button type="button" [class.active]="days() === r.days" (click)="days.set(r.days)">{{ r.label }}</button>
+        }
+      </div>
+      <button type="button" class="btn small-btn" (click)="showTable.set(!showTable())">
+        {{ showTable() ? 'Show chart' : 'Show table' }}
+      </button>
+    </div>
+  </div>
+
+  @if (series().length >= 2) {
+    <ul class="legend">
+      @for (s of series(); track s.id) {
+        <li><span class="swatch" [style.background]="s.color"></span>{{ s.name }}</li>
+      }
+    </ul>
+  }
+
+  @if (error()) {
+    <p class="error-text">{{ error() }}</p>
+  } @else if (!loading() && !series().length) {
+    <p class="muted chart-empty">
+      No LP snapshots for this queue yet. They are recorded every few minutes while the backend is running,
+      so the chart fills in as your friends play ranked games.
+    </p>
+  } @else if (showTable()) {
+    <div class="table-wrap">
+      <table class="leaderboard">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>Current rank</th>
+            <th class="num">LP change</th>
+            <th class="num">Games</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of tableRows(); track r.name) {
+            <tr>
+              <td class="player-name"><span class="swatch" [style.background]="r.color"></span>{{ r.name }}</td>
+              <td>{{ lpLabel(r.current.absoluteLp) }}</td>
+              <td class="num lp" [class.up]="r.change > 0" [class.down]="r.change < 0">{{ signed(r.change) }}</td>
+              <td class="num">{{ r.games }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="chart-area" #container>
+      <svg
+        [attr.width]="width()"
+        [attr.height]="height"
+        role="img"
+        aria-label="LP over time for each tracked player"
+        (pointermove)="onMove($event)"
+        (pointerleave)="hoverX.set(null)"
+      >
+        <!-- Rank gridlines -->
+        @for (t of yTicks(); track t.v) {
+          <line class="grid" [attr.x1]="margin.left" [attr.x2]="margin.left + plotWidth()" [attr.y1]="t.y" [attr.y2]="t.y" />
+          <text class="tick" [attr.x]="margin.left - 8" [attr.y]="t.y" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>
+        }
+        @for (t of xTicks(); track $index) {
+          <text class="tick" [attr.x]="t.x" [attr.y]="height - 8" text-anchor="middle">{{ t.label }}</text>
+        }
+        <line class="axis" [attr.x1]="margin.left" [attr.x2]="margin.left + plotWidth()" [attr.y1]="height - margin.bottom" [attr.y2]="height - margin.bottom" />
+
+        <!-- Lines and snapshot markers -->
+        @for (s of series(); track s.id) {
+          <path class="series-line" [attr.d]="s.path" [attr.stroke]="s.color" />
+          @for (p of s.points; track p.timestamp) {
+            <circle class="marker" [attr.cx]="x(p.timestamp)" [attr.cy]="y(p.absoluteLp)" r="4" [attr.fill]="s.color" />
+          }
+        }
+
+        @if (directLabels()) {
+          @for (l of endLabels(); track l.id) {
+            <circle [attr.cx]="margin.left + plotWidth() + 10" [attr.cy]="l.y" r="4" [attr.fill]="l.color" />
+            <text class="end-label" [attr.x]="margin.left + plotWidth() + 18" [attr.y]="l.y" dominant-baseline="middle">{{ l.name }}</text>
+          }
+        }
+
+        @if (hover(); as h) {
+          <line class="crosshair" [attr.x1]="h.x" [attr.x2]="h.x" [attr.y1]="margin.top" [attr.y2]="height - margin.bottom" />
+        }
+      </svg>
+
+      @if (hover(); as h) {
+        <div class="chart-tooltip" [style.left.px]="h.flip ? null : h.x + 12" [style.right.px]="h.flip ? width() - h.x + 12 : null">
+          <div class="muted">{{ formatTime(h.t) }}</div>
+          @for (r of h.rows; track r.name) {
+            <div class="tt-row">
+              <span class="swatch" [style.background]="r.color"></span>
+              <span class="tt-name">{{ r.name }}</span>
+              <span>{{ lpLabel(r.point.absoluteLp) }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</section>
