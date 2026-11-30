@@ -1,4 +1,4 @@
-# League-checker
+# LeagueFrontend
 
 Angular 21 dashboard for tracking friends' League of Legends wins, losses and LP. It gets all of its data from [League-Backend](../League-Backend), which talks to the Riot API, so no API key is needed here.
 

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "league-checker": {
+    "league-frontend": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -57,10 +57,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "league-checker:build:production"
+              "buildTarget": "league-frontend:build:production"
             },
             "development": {
-              "buildTarget": "league-checker:build:development"
+              "buildTarget": "league-frontend:build:development"
             }
           },
           "defaultConfiguration": "development",
